@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ligações Vidraçarias</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ligar">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ferramenta de trabalho, direta, para usar com o polegar
+   IDEA: a lista de discagem de um televendedor, item por item
+   PICTURE: a própria lista, com o botão Ligar grande em cada linha
+   COLOUR/TYPE: aço claro, tinta preta, verde de chamada como único acento; Inter Tight + Inter
+   LAYOUT: cabeçalho fixo com progresso e filtros, uma coluna de cartões */
+:root{color-scheme:light dark;--bg:light-dark(#e9edf0,#14171a);--card:light-dark(#fff,#1e2226);--ink:light-dark(#0e1114,#eef1f3);--mut:light-dark(#5b6670,#9aa5ae);--line:light-dark(#d5dbe0,#2c3238);--go:#1f9d4c;--go2:light-dark(#e3f5ea,#173322);--warn:light-dark(#b45309,#f0a35a);--bad:light-dark(#b42318,#f07a6e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 14px) max(4vw,14px) 10px;border-bottom:1px solid var(--line)}
+h1{font:700 26px/1.1 "Inter Tight",sans-serif;margin:0 0 8px}
+.prog{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut)}
+.bar{flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--go);width:0;transition:width .3s}
+input{width:100%;font:16px Inter,sans-serif;padding:11px 12px;margin-top:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+.chips button{flex:none;font:500 14px Inter,sans-serif;padding:8px 12px;min-height:38px;border-radius:19px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{padding:12px max(4vw,14px) calc(env(safe-area-inset-bottom) + 90px);max-width:720px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.card.done{opacity:.62}
+.top{display:flex;gap:12px;align-items:center}
+.who{flex:1}
+.who b{display:block;font:600 17px/1.25 "Inter Tight",sans-serif}
+.who small{display:block;color:var(--mut);font-size:14px;margin-top:2px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:15px;margin-top:4px}
+a.call{flex:none;display:flex;align-items:center;gap:6px;background:var(--go);color:#fff;text-decoration:none;font:600 16px Inter,sans-serif;padding:0 18px;height:52px;border-radius:26px}
+a.call svg{width:20px;height:20px}
+.nophone{flex:none;color:var(--mut);font-size:13px;text-align:right;width:90px}
+.res{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.res button{flex:1 1 0;font:500 13px Inter,sans-serif;min-height:40px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:0 6px}
+.res button[aria-pressed=true][data-v=ok]{background:var(--go2);border-color:var(--go);color:var(--go)}
+.res button[aria-pressed=true][data-v=na]{border-color:var(--warn);color:var(--warn)}
+.res button[aria-pressed=true][data-v=rt]{border-color:var(--ink);font-weight:700}
+.res button[aria-pressed=true][data-v=no]{border-color:var(--bad);color:var(--bad)}
+.copy{background:none;border:0;color:var(--mut);font:500 13px Inter,sans-serif;text-decoration:underline;padding:4px 0 0;cursor:pointer}
+.empty{text-align:center;color:var(--mut);padding:40px 0}
+.next{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 16px);z-index:6;font:600 16px Inter,sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:26px;height:52px;padding:0 22px;box-shadow:0 6px 20px #0004}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.card.flash{animation:fl 1.2s}@keyframes fl{0%{box-shadow:0 0 0 3px var(--go)}100%{box-shadow:none}}
+@media(prefers-reduced-motion:reduce){.card.flash{animation:none}.bar i{transition:none}}
+#lock{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}
+#lock form{width:100%;max-width:360px}
+#lock h2{font:700 26px/1.1 "Inter Tight",sans-serif;margin:0 0 6px}
+#lock p{color:var(--mut);margin:0 0 6px}
+#lock button{width:100%;margin-top:12px;height:52px;border:0;border-radius:26px;background:var(--go);color:#fff;font:600 16px Inter,sans-serif}
+#lerr{color:var(--bad);min-height:1.4em;margin-top:8px;font-size:14px}
+.meta{margin-top:10px;font-size:13px;color:var(--warn)}
+.crm{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:12px 0 0;font-size:14px;background:var(--go2);border-radius:10px;padding:10px 12px}
+.crm dt{color:var(--mut)}.crm dd{margin:0;overflow-wrap:anywhere}
+.res{display:flex;gap:8px;margin-top:12px}
+.res button{flex:1 1 0;font:600 14px Inter,sans-serif;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--ink)}
+.res .b-ok{border-color:var(--go);color:var(--go)}.res .b-ok.on{background:var(--go2)}
+.res .b-na{border-color:var(--warn);color:var(--warn)}
+.export{width:100%;margin-bottom:10px;min-height:44px;border-radius:12px;border:1px dashed var(--mut);background:transparent;color:var(--ink);font:500 14px Inter,sans-serif}
+#sheet{position:fixed;inset:0;z-index:30;background:#0007;display:flex;align-items:flex-end;justify-content:center}
+#dqs{position:fixed;inset:0;z-index:30;background:#0007;display:flex;align-items:flex-end;justify-content:center}
+#dqs[hidden],#sheet[hidden],#toast[hidden],.next[hidden]{display:none}
+#crm{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:18px max(4vw,16px) calc(env(safe-area-inset-bottom) + 18px)}
+#dqf{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:18px max(4vw,16px) calc(env(safe-area-inset-bottom) + 18px)}
+#dqf h2{font:700 22px/1.15 "Inter Tight",sans-serif;margin:2px 0 8px}#dqf .fh small{color:var(--mut)}#dqf fieldset{border:0;padding:0;margin:8px 0 0}#dqf legend{font-size:14px;color:var(--mut);padding:0}
+#dqf>label{display:block;font-size:14px;color:var(--mut);margin-top:12px}#dqf textarea{display:block;width:100%;margin-top:4px;font:16px Inter,sans-serif;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.opts{display:grid;gap:6px;margin-top:6px}.opts label{display:flex;align-items:center;min-height:46px;padding:0 14px;border:1px solid var(--line);border-radius:10px;font-weight:500}.opts input{position:absolute;opacity:0}.opts label:has(input:checked){background:var(--bad);color:#fff;border-color:var(--bad)}
+.err{color:var(--bad);font-size:14px;min-height:1.2em;margin-top:8px}.fb .red{background:var(--bad)}
+.res .b-dq{border-color:var(--bad);color:var(--bad)}.res .b-dq.on{background:light-dark(#fde8e6,#3a1c19)}
+.dqm{margin-top:10px;font-size:14px;color:var(--bad)}
+#crm h2{font:700 22px/1.15 "Inter Tight",sans-serif;margin:2px 0 8px}#crm .fh small{color:var(--mut)}
+#crm label{display:block;font-size:14px;color:var(--mut);margin-top:12px}
+#crm input[type=text],#crm input[type=tel],#crm input[type=email],#crm input[type=date],#crm select,#crm textarea{display:block;width:100%;margin-top:4px;font:16px Inter,sans-serif;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+#crm fieldset{border:0;padding:0;margin:12px 0 0}#crm legend{font-size:14px;color:var(--mut);padding:0}
+.seg{display:flex;gap:6px;margin-top:4px}.seg label{flex:1;margin:0!important;color:var(--ink)!important}
+.seg input{position:absolute;opacity:0}.seg label{display:flex!important;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line);border-radius:10px;font-weight:500}
+.seg label:has(input:checked){background:var(--ink);color:var(--bg)!important;border-color:var(--ink)}
+.fb{display:flex;gap:8px;margin-top:18px;position:sticky;bottom:0;background:var(--card);padding-top:8px}
+.fb button{flex:1;height:52px;border-radius:26px;border:0;background:var(--go);color:#fff;font:600 16px Inter,sans-serif}.fb .ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 80px);z-index:40;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;max-width:90vw}
+</style></head><body>
+<div id="lock"><form id="lf"><h2>Ligações Vidraçarias</h2><p>Digite a senha para abrir a lista.</p><input id="pw" type="password" autocomplete="current-password" placeholder="Senha" required><button type="submit">Entrar</button><div id="lerr" role="alert"></div></form></div>
+<header>
+  <h1>Vidraçarias para ligar</h1>
+  <div class="prog"><div class="bar"><i id="pb"></i></div><span id="pt"></span></div>
+  <input id="q" type="search" placeholder="Buscar empresa, sócio ou número" autocomplete="off">
+  <div class="chips" id="cities"></div>
+  <div class="chips" id="stat"></div>
+</header>
+<main id="list"></main>
+<button class="next" id="next">Próxima a ligar</button>
+<div id="sheet" hidden><form id="crm" autocomplete="off"><div class="fh"><div><small>Ficha do contato</small><h2 id="fco"></h2></div></div>
+<label>Com quem falou<input name="nome" type="text"></label>
+<label>Cargo<input name="cargo" type="text" placeholder="Dono, gerente, vendedor..."></label>
+<fieldset><legend>É quem decide?</legend><div class="seg"><label><input type="radio" name="decisor" value="Sim">Sim</label><label><input type="radio" name="decisor" value="Não">Não</label></div></fieldset>
+<label>WhatsApp<input name="whats" type="tel" inputmode="tel" placeholder="(47) 99999-9999"></label>
+<label>E-mail<input name="email" type="email" inputmode="email"></label>
+<fieldset><legend>Interesse</legend><div class="seg"><label><input type="radio" name="interesse" value="Quente">Quente</label><label><input type="radio" name="interesse" value="Morno">Morno</label><label><input type="radio" name="interesse" value="Frio">Frio</label></div></fieldset>
+<label>Próximo passo<select name="passo"><option value="">Escolha</option><option>Enviar proposta</option><option>Agendar reunião</option><option>Mandar mensagem no WhatsApp</option><option>Ligar de novo</option><option>Sem interesse</option></select></label>
+<label>Data do próximo contato<input name="data" type="date"></label>
+<label>Observações<textarea name="obs" rows="4" placeholder="O que ele contou, objeções, quantos funcionários..."></textarea></label>
+<div class="fb"><button type="button" id="fcancel" class="ghost">Cancelar</button><button type="submit">Salvar ficha</button></div></form></div>
+<div id="dqs" class="ov" hidden><form id="dqf" class="pane" autocomplete="off"><div class="fh"><small>Desqualificar</small><h2 id="dqco"></h2></div>
+<fieldset><legend>Motivo</legend><div class="opts">
+<label><input type="radio" name="m" value="Fora do perfil">Fora do perfil</label>
+<label><input type="radio" name="m" value="Empresa muito pequena">Empresa muito pequena</label>
+<label><input type="radio" name="m" value="Já tem fornecedor ou solução">Já tem fornecedor ou solução</label>
+<label><input type="radio" name="m" value="Sem interesse">Sem interesse</label>
+<label><input type="radio" name="m" value="Número errado ou inexistente">Número errado ou inexistente</label>
+<label><input type="radio" name="m" value="Empresa fechou">Empresa fechou</label>
+<label><input type="radio" name="m" value="Outro">Outro</label></div></fieldset>
+<label>Detalhes<textarea name="o" rows="3" placeholder="Opcional, ou obrigatório se escolher Outro"></textarea></label>
+<div id="dqerr" class="err" role="alert"></div>
+<div class="fb"><button type="button" id="dqcancel" class="ghost">Cancelar</button><button type="submit" class="red">Desqualificar</button></div></form></div>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+const ENC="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";
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function decrypt(pw){const raw=b64(ENC),salt=raw.slice(0,16),iv=raw.slice(16,28),ct=raw.slice(28);
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const gz=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ct);const txt=await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  const CT={I:'Itapema',J:'Itajaí',B:'Balneário Camboriú',V:'Joinville',Q:'Brusque'};
+  return JSON.parse(txt).map(([n,s,p,c],id)=>{const d=p.replace(/\D/g,'');return{id,n,s,p,t:d?'+55'+d:'',c:CT[c]}});}
+async function unlock(pw,remember){try{const D=await decrypt(pw);if(remember){try{localStorage.setItem('vid-pw',pw)}catch(e){}}document.getElementById('lock').remove();start(D);return true}catch(e){return false}}
+document.getElementById('lf').addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('button');b.textContent='Abrindo...';const ok=await unlock(document.getElementById('pw').value,true);if(!ok){b.textContent='Entrar';document.getElementById('lerr').textContent='Senha incorreta.'}});
+let saved=null;try{saved=localStorage.getItem('vid-pw')}catch(e){}
+if(saved)unlock(saved,false).then(ok=>{if(!ok){try{localStorage.removeItem('vid-pw')}catch(e){}}});
+function start(D){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={};try{S=JSON.parse(localStorage.getItem('vid-crm2')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('vid-crm2',JSON.stringify(S))}catch(e){}};
+const rec=id=>S[id]||(S[id]={st:'',tries:[],crm:null});
+const stOf=id=>(S[id]&&S[id].st)||'';
+const cities=['Todas',...new Set(D.map(d=>d.c))];
+let city='Todas',tab='todo',q='',editing=null,dqId=null;
+const ico='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>';
+const fmt=iso=>{const d=new Date(iso),n=new Date();const hm=d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===n.toDateString()?'hoje '+hm:d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+hm};
+const fdate=s=>{if(!s)return'';const[y,m,d]=s.split('-');return d+'/'+m+'/'+y};
+const LBL={nome:'Falou com',cargo:'Cargo',decisor:'Decisor',whats:'WhatsApp',email:'E-mail',interesse:'Interesse',passo:'Próximo passo',data:'Próximo contato',obs:'Observações'};
+function chips(el,arr,cur,fn){el.innerHTML=arr.map(([v,l])=>`<button data-v="${esc(v)}" aria-pressed="${v===cur}">${esc(l)}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(b){fn(b.dataset.v);render();scrollTo(0,0)}}}
+function card(d){
+  const r=S[d.id]||{},s=r.st||'',n=(r.tries||[]).length;
+  const call=d.t?`<a class="call" href="tel:${d.t}" rel="noopener">${ico}Ligar</a>`:`<span class="nophone">Sem telefone na planilha</span>`;
+  let extra='';
+  if(n)extra+=`<div class="meta">${n} ${n>1?'tentativas':'tentativa'} sem resposta · última ${esc(fmt(r.tries[n-1]))}</div>`;
+  if(s==='ok'&&r.crm){const c=r.crm;extra+=`<dl class="crm">${['nome','cargo','decisor','whats','email','interesse','passo','data','obs'].filter(k=>c[k]).map(k=>`<dt>${LBL[k]}</dt><dd>${esc(k==='data'?fdate(c[k]):c[k])}</dd>`).join('')}</dl>`}
+  if(s==='dq'&&r.dq)extra+=`<div class="dqm">Desqualificado: ${esc(r.dq.m)}${r.dq.o?' · '+esc(r.dq.o):''}</div>`;
+  const btns=s==='ok'
+    ?`<button class="b-ok on" data-act="ok" data-id="${d.id}">Editar ficha</button><button class="b-na" data-act="undo" data-id="${d.id}">Voltar para a ligar</button>`
+    :s==='dq'?`<button class="b-dq on" data-act="dq" data-id="${d.id}">Editar motivo</button><button class="b-na" data-act="undo" data-id="${d.id}">Voltar para a ligar</button>`
+    :`<button class="b-ok" data-act="ok" data-id="${d.id}">Atendeu</button><button class="b-na" data-act="na" data-id="${d.id}">Não atendeu${n?' de novo':''}</button><button class="b-dq" data-act="dq" data-id="${d.id}">Desqualificado</button>`;
+  return `<div class="card" id="c${d.id}"><div class="top"><div class="who"><b>${esc(d.n)}</b><small>${esc(d.c)}${d.s?' · falar com '+esc(d.s):''}</small>${d.p?`<div class="num">${esc(d.p)} <button class="copy" data-copy="${esc(d.p)}">copiar</button></div>`:''}</div>${call}</div>${extra}<div class="res">${btns}</div></div>`;
+}
+function vis(){const t=q.toLowerCase(),tn=q.replace(/\D/g,'');
+  let v=D.filter(d=>(city==='Todas'||d.c===city)&&(tab==='todo'?!stOf(d.id):stOf(d.id)===tab)&&(!t||d.n.toLowerCase().includes(t)||d.s.toLowerCase().includes(t)||(tn&&d.t.includes(tn))));
+  if(tab==='na')v.sort((a,b)=>{const x=S[a.id].tries,y=S[b.id].tries;return x.length-y.length||x[x.length-1].localeCompare(y[y.length-1])});
+  if(tab==='ok')v.sort((a,b)=>((S[a.id].crm||{}).data||'9').localeCompare((S[b.id].crm||{}).data||'9'));
+  return v}
+function render(){
+  const cnt=k=>D.filter(d=>k==='todo'?!stOf(d.id):stOf(d.id)===k).length;
+  chips($('cities'),cities.map(c=>[c,c]),city,v=>city=v);
+  chips($('stat'),[['todo',`A ligar (${cnt('todo')})`],['na',`Não atendeu (${cnt('na')})`],['ok',`Atendeu (${cnt('ok')})`],['dq',`Desqualificado (${cnt('dq')})`]],tab,v=>tab=v);
+  const v=vis();
+  $('list').innerHTML=(tab==='ok'&&v.length?'<button class="export" id="exp">Copiar fichas para colar na planilha</button>':'')+(v.length?v.map(card).join(''):`<p class="empty">${tab==='na'?'Ninguém na lista de não atendeu.':tab==='ok'?'Nenhuma ficha preenchida ainda.':tab==='dq'?'Nenhuma empresa desqualificada.':'Nenhuma empresa neste filtro.'}</p>`);
+  const tot=D.filter(d=>d.t).length,dn=D.filter(d=>d.t&&stOf(d.id)).length;
+  $('pb').style.width=(dn/tot*100)+'%';$('pt').textContent=`${dn} de ${tot} contatadas`;
+  $('next').textContent=tab==='na'?'Próxima para tentar de novo':'Próxima a ligar';
+  $('next').hidden=tab==='ok'||tab==='dq';
+}
+function openForm(id){
+  editing=id;const d=D.find(x=>x.id==id),c=(S[id]&&S[id].crm)||{};
+  $('fco').textContent=d.n;
+  const f=$('crm');f.reset();for(const k in LBL){const el=f.elements[k];if(!el)continue;if(el instanceof RadioNodeList){for(const o of el)o.checked=o.value===c[k]}else el.value=c[k]||''}
+  if(!c.nome&&d.s)f.elements.nome.placeholder=d.s;
+  $('sheet').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>f.elements.nome.focus(),50);
+}
+function openDq(id){dqId=id;const d=D.find(x=>x.id==id),v=(S[id]&&S[id].dq)||{};$('dqco').textContent=d.n;const f=$('dqf');f.reset();for(const o of f.elements.m)o.checked=o.value===v.m;f.elements.o.value=v.o||'';$('dqerr').textContent='';$('dqs').hidden=false;document.body.style.overflow='hidden'}
+function closeDq(){$('dqs').hidden=true;document.body.style.overflow='';dqId=null}
+$('dqf').addEventListener('submit',e=>{e.preventDefault();const f=e.target,m=f.elements.m.value,o=f.elements.o.value.trim();
+  if(!m){$('dqerr').textContent='Escolha um motivo.';return}if(m==='Outro'&&!o){$('dqerr').textContent='Escreva o motivo.';return}
+  const r=rec(dqId);r.st='dq';r.dq={m,o,at:new Date().toISOString()};save();closeDq();render();toast('Foi para Desqualificado.')});
+$('dqcancel').addEventListener('click',closeDq);
+$('dqs').addEventListener('click',e=>{if(e.target.id==='dqs')closeDq()});
+function closeForm(){$('sheet').hidden=true;document.body.style.overflow='';editing=null}
+$('crm').addEventListener('submit',e=>{e.preventDefault();const f=e.target,c={};for(const k in LBL){const el=f.elements[k];if(el)c[k]=(el.value||'').trim()}
+  const r=rec(editing);r.st='ok';r.crm=c;r.at=new Date().toISOString();save();const id=editing;closeForm();render();
+  toast('Ficha salva. Está na aba Atendeu.')});
+$('fcancel').addEventListener('click',closeForm);
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeForm()});
+function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2600)}
+$('q').addEventListener('input',e=>{q=e.target.value;render()});
+$('list').addEventListener('click',e=>{
+  const c=e.target.closest('[data-copy]');
+  if(c){navigator.clipboard?.writeText(c.dataset.copy).then(()=>{c.textContent='copiado'},()=>{c.textContent='segure o número para copiar'});return}
+  if(e.target.id==='exp'){const keys=Object.keys(LBL);const rows=[['Empresa','Cidade','Telefone',...keys.map(k=>LBL[k]),'Tentativas sem resposta'].join('\t')];
+    for(const d of D){const r=S[d.id];if(!r||r.st!=='ok')continue;const cr=r.crm||{};rows.push([d.n,d.c,d.p,...keys.map(k=>String(k==='data'?fdate(cr[k]):cr[k]||'').replace(/[\t\n]+/g,' ')),(r.tries||[]).length].join('\t'))}
+    navigator.clipboard?.writeText(rows.join('\n')).then(()=>toast('Copiado. Cole na planilha.'),()=>toast('Não consegui copiar neste aparelho.'));return}
+  const b=e.target.closest('[data-act]');if(!b)return;const id=b.dataset.id,a=b.dataset.act;
+  if(a==='ok'){openForm(id);return}
+  if(a==='dq'){openDq(id);return}
+  if(a==='na'){const r=rec(id);r.st='na';r.tries.push(new Date().toISOString());save();render();toast(`Foi para Não atendeu (${r.tries.length}ª tentativa).`)}
+  if(a==='undo'){const r=rec(id);r.st=r.tries.length?'na':'';save();render()}
+});
+$('next').addEventListener('click',()=>{
+  const v=vis().filter(d=>d.t);const d=v[0];if(!d){toast('Nenhuma empresa nesta aba.');return}
+  const el=$('c'+d.id);el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');
+});
+render();
+}
+}
+</script></body></html>
