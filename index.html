@@ -132,6 +132,26 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .seg label:has(input:checked){background:var(--ink);color:var(--bg)!important;border-color:var(--ink)}
 .fb{display:flex;gap:8px;margin-top:18px;position:sticky;bottom:0;background:var(--card);padding-top:8px}
 .fb button{flex:1;height:52px;border-radius:26px;border:0;background:var(--go);color:#fff;font:600 16px Inter,sans-serif}.fb .ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.fabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 16px);z-index:6;display:flex;gap:8px;white-space:nowrap}
+.fabs[hidden]{display:none}.fabs .next{position:static;transform:none}
+.fabs .sqgo{background:var(--go);color:#fff}
+#seq{position:fixed;inset:0;z-index:25;background:#0007;display:flex;align-items:flex-end;justify-content:center}#seq[hidden]{display:none}
+#seqp{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px max(4vw,16px) calc(env(safe-area-inset-bottom) + 18px)}
+.sqh{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mut)}
+.sqbar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:8px 0 12px}.sqbar i{display:block;height:100%;background:var(--go)}
+#seqp h2{font:700 24px/1.15 "Inter Tight",sans-serif;margin:0 0 2px}
+.sqt{color:var(--mut);font-size:14px}
+.sqn{font-size:18px;font-variant-numeric:tabular-nums;margin:6px 0 0}
+.sqtry{display:inline-block;margin-top:8px;font-size:13px;font-weight:600;color:var(--warn);border:1px solid var(--warn);border-radius:12px;padding:2px 10px}
+.sqq{font:600 18px "Inter Tight",sans-serif;margin:14px 0 0}
+.sqb{display:grid;gap:8px;margin-top:12px}
+.sqb a,.sqb button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:54px;border-radius:14px;font:600 16px Inter,sans-serif;text-decoration:none;border:1.5px solid var(--line);background:transparent;color:var(--ink);text-align:center;padding:6px 12px}
+.sqb small{font:500 13px Inter,sans-serif;opacity:.85}
+.sqb .go{flex-direction:row;gap:8px;background:var(--go);border-color:var(--go);color:#fff;min-height:64px;font-size:19px}.sqb .go svg{width:22px;height:22px}
+.sqb .ok{background:var(--go2);border-color:var(--go);color:var(--go);min-height:60px;font-size:18px}
+.sqb .na{border-color:var(--warn);color:var(--warn)}.sqb .na.big{min-height:60px}
+.sqb .dq{border-color:var(--bad);color:var(--bad)}
+.sqs{display:flex;gap:8px;margin-top:10px}.sqs button{flex:1 1 0;min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--mut);font:500 14px Inter,sans-serif}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 80px);z-index:40;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;max-width:90vw}
 </style></head><body>
 <div id="lock"><form id="lf"><h2>Ligações Vidraçarias</h2><p>Digite a senha para abrir a lista.</p><input id="pw" type="password" autocomplete="current-password" placeholder="Senha" required><button type="submit">Entrar</button><div id="lerr" role="alert"></div></form></div>
@@ -144,7 +164,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   <div class="chips" id="stat"></div>
 </header>
 <main id="list"></main>
-<button class="next" id="next">Próxima a ligar</button>
+<div class="fabs" id="fabs"><button class="next sqgo" id="sqgo">Ligar em sequência</button><button class="next" id="next">Próxima</button></div>
+<div id="seq" hidden role="dialog" aria-modal="true" aria-label="Ligação em sequência"><div id="seqp"></div></div>
 <div id="sheet" hidden><form id="crm" autocomplete="off"><div class="fh"><div><small>Ficha do contato</small><h2 id="fco"></h2></div></div>
 <label>Com quem falou<input name="nome" type="text"></label>
 <label>Cargo<input name="cargo" type="text" placeholder="Dono, gerente, vendedor..."></label>
@@ -219,6 +240,7 @@ addEventListener('online',flush);document.addEventListener('visibilitychange',()
 const rec=id=>S[id]||(S[id]={st:'',tries:[],crm:null});
 const stOf=id=>(S[id]&&S[id].st)||'';
 const cities=['Todas',...new Set(D.map(d=>d.c))];
+let SQ=null;
 let city='Todas',tab='todo',q='',editing=null,dqId=null,byRank=false;
 const ico='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>';
 const fmt=iso=>{const d=new Date(iso),n=new Date();const hm=d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===n.toDateString()?'hoje '+hm:d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+hm};
@@ -255,8 +277,8 @@ function render(){
   $('list').innerHTML=(tab==='ok'&&v.length?'<button class="export" id="exp">Copiar fichas para colar na planilha</button>':'')+(v.length?v.map(card).join(''):`<p class="empty">${tab==='na'?'Ninguém na lista de não atendeu.':tab==='ok'?'Nenhuma ficha preenchida ainda.':tab==='dq'?'Nenhuma empresa desqualificada.':'Nenhuma empresa neste filtro.'}</p>`);
   const tot=D.filter(d=>d.t).length,dn=D.filter(d=>d.t&&stOf(d.id)).length;
   $('pb').style.width=(dn/tot*100)+'%';$('pt').textContent=`${dn} de ${tot} contatadas`;
-  $('next').textContent=tab==='na'?'Próxima para tentar de novo':'Próxima a ligar';
-  $('next').hidden=tab==='ok'||tab==='dq';
+  $('fabs').hidden=tab==='ok'||tab==='dq';
+  $('sqgo').textContent=SQ&&SQ.paused?'Continuar sequência':'Ligar em sequência';
 }
 function openForm(id){
   editing=id;const d=D.find(x=>x.id==id),c=(S[id]&&S[id].crm)||{};
@@ -266,10 +288,10 @@ function openForm(id){
   $('sheet').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>f.elements.nome.focus(),50);
 }
 function openDq(id){dqId=id;const d=D.find(x=>x.id==id),v=(S[id]&&S[id].dq)||{};$('dqco').textContent=d.n;const f=$('dqf');f.reset();for(const o of f.elements.m)o.checked=o.value===v.m;for(const o of f.elements.a)o.checked=v.a!==undefined&&o.value===(v.a?'1':'0');f.elements.o.value=v.o||'';$('dqerr').textContent='';$('dqs').hidden=false;document.body.style.overflow='hidden'}
-function closeDq(){$('dqs').hidden=true;document.body.style.overflow='';dqId=null}
+function closeDq(){$('dqs').hidden=true;document.body.style.overflow='';dqId=null;if(SQ&&SQ.dq){SQ.dq=false;saveSQ();showSeq()}}
 $('dqf').addEventListener('submit',e=>{e.preventDefault();const f=e.target,m=f.elements.m.value,o=f.elements.o.value.trim();
   if(!m){$('dqerr').textContent='Escolha um motivo.';return}const av=f.elements.a.value;if(!av){$('dqerr').textContent='Diga se a empresa atendeu.';return}if(m==='Outro'&&!o){$('dqerr').textContent='Escreva o motivo.';return}
-  const r=rec(dqId);r.st='dq';r.dq={m,o,a:av==='1',at:(r.st==='dq'&&r.dq&&r.dq.at)||new Date().toISOString()};r.st='dq';touch(dqId,'Desqualificado',{a:av==='1'?'Sim':'Não',m,o,try:(r.tries||[]).length+1});closeDq();render();toast(av==='1'?'Desqualificado. Conta como ligação atendida.':'Foi para Desqualificado.')});
+  const r=rec(dqId);r.st='dq';r.dq={m,o,a:av==='1',at:(r.st==='dq'&&r.dq&&r.dq.at)||new Date().toISOString()};r.st='dq';if(SQ&&SQ.dq&&String(SQ.q[SQ.i])===String(dqId)){SQ.i++;SQ.n=1;SQ.st='ready'}touch(dqId,'Desqualificado',{a:av==='1'?'Sim':'Não',m,o,try:(r.tries||[]).length+1});closeDq();render();toast(av==='1'?'Desqualificado. Conta como ligação atendida.':'Foi para Desqualificado.')});
 $('dqcancel').addEventListener('click',closeDq);
 $('dqs').addEventListener('click',e=>{if(e.target.id==='dqs')closeDq()});
 function igUser(v){if(!v)return'';let m=v.match(/instagram\.com\/([A-Za-z0-9._]+)/i);if(m&&!/^(p|reel|explore|stories)$/i.test(m[1]))return m[1];m=v.trim().match(/^@?([A-Za-z0-9._]{3,30})(\s|$)/);return m?m[1]:''}
@@ -363,7 +385,66 @@ $('next').addEventListener('click',()=>{
   const v=vis().filter(d=>d.t);const d=v[0];if(!d){toast('Nenhuma empresa nesta aba.');return}
   const el=$('c'+d.id);el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');
 });
-render();pull().then(()=>{for(const id of ['20','25']){const r=S[id];if(r&&r.st==='dq'&&r.dq&&r.dq.a===undefined){r.dq.a=true;touch(id)}}render()});
+/* Ligação em sequência: um toque disca; ao voltar pergunta se atendeu; até 3 tentativas seguidas por empresa */
+const MAXT=3;
+function saveSQ(){try{SQ?localStorage.setItem('vid-seq',JSON.stringify(SQ)):localStorage.removeItem('vid-seq')}catch(e){}}
+const byId=id=>D.find(x=>String(x.id)===String(id));
+const live=id=>{const s=stOf(id);return s!=='ok'&&s!=='dq'&&byId(id)&&byId(id).t};
+function fixSQ(){while(SQ.i<SQ.q.length&&!live(SQ.q[SQ.i])){SQ.i++;SQ.n=1}}
+function nextOf(){for(let j=SQ.i+1;j<SQ.q.length;j++)if(live(SQ.q[j]))return byId(SQ.q[j]);return null}
+function startSeq(fresh){
+  if(SQ&&SQ.paused&&!fresh){SQ.paused=false;SQ.st='ready';fixSQ();if(SQ.i<SQ.q.length){saveSQ();showSeq();return}}
+  const v=vis().filter(d=>d.t&&live(d.id));if(!v.length){SQ=null;saveSQ();render();toast('Nenhuma empresa para ligar neste filtro.');return}
+  SQ={q:v.map(d=>String(d.id)),i:0,n:1,st:'ready'};saveSQ();showSeq()}
+function pauseSeq(msg){if(SQ){SQ.paused=true;SQ.st='ready';fixSQ();if(SQ.i>=SQ.q.length)SQ=null}saveSQ();$('seq').hidden=true;document.body.style.overflow='';render();if(msg)toast(msg)}
+function seqNa(id){const r=rec(id);r.st='na';r.tries.push(new Date().toISOString());touch(id,'Não atendeu',{a:'Não',try:r.tries.length});render()}
+function showSeq(){
+  if(!SQ){$('seq').hidden=true;return}
+  fixSQ();const P=$('seqp');
+  if(SQ.i>=SQ.q.length){const tot=SQ.q.length;SQ=null;saveSQ();render();
+    P.innerHTML=`<div class="sqh"><span>Sequência</span></div><h2 style="margin-top:10px">Lista terminada</h2><p class="sqt">Você passou pelas ${tot} empresas deste filtro. As que não atenderam estão na aba Não atendeu.</p><div class="sqb"><button type="button" class="ok" data-sq="close">Fechar</button></div>`;
+    $('seq').hidden=false;document.body.style.overflow='hidden';return}
+  const d=byId(SQ.q[SQ.i]),nx=nextOf(),pos=SQ.i+1,tot=SQ.q.length,tr=(rec(d.id).tries||[]).length;
+  const head=`<div class="sqh"><span>Empresa ${pos} de ${tot}</span><span>${tr?`${tr} ${tr>1?'tentativas':'tentativa'} no total`:'primeira ligação'}</span></div><div class="sqbar"><i style="width:${(SQ.i)/tot*100}%"></i></div>
+  <h2>${esc(d.n)}</h2><div class="sqt">${esc(d.c)}${d.s?' · falar com '+esc(d.s):''}</div><div class="sqn">${esc(d.p)}</div><span class="sqtry">Tentativa ${SQ.n} de ${MAXT}</span>`;
+  let body;
+  if(SQ.st==='ready'){
+    body=`<div class="sqb"><a class="go" href="tel:${d.t}" data-sq="dial">${ico}Ligar</a></div>
+    <div class="sqs"><button type="button" data-sq="skip">Pular</button><button type="button" data-sq="info">Ver empresa</button><button type="button" data-sq="stop">Parar</button></div>
+    ${SQ.i>0||SQ.wasPaused?`<div class="sqs"><button type="button" data-sq="fresh">Recomeçar com a lista atual</button></div>`:''}`;
+  }else{
+    const again=SQ.n<MAXT;
+    const naMain=again
+      ?`<a class="na big" href="tel:${d.t}" data-sq="na-again">Não atendeu · ligar de novo<small>tentativa ${SQ.n+1} de ${MAXT}</small></a>`
+      :nx?`<a class="na big" href="tel:${nx.t}" data-sq="na-next">Não atendeu · ligar para a próxima<small>${esc(nx.n)}</small></a>`
+         :`<button type="button" class="na big" data-sq="na-end">Não atendeu · terminar a lista</button>`;
+    const naSkip=again&&nx?`<a class="na" href="tel:${nx.t}" data-sq="na-next">Não atendeu · pular para a próxima<small>${esc(nx.n)}</small></a>`:'';
+    body=`<p class="sqq">Atendeu?</p><div class="sqb"><button type="button" class="ok" data-sq="ok">Atendeu · abrir ficha</button>${naMain}${naSkip}<button type="button" class="dq" data-sq="dq">Desqualificar</button></div>
+    <div class="sqs"><button type="button" data-sq="na-stop">Não atendeu e parar</button><button type="button" data-sq="stop">Parar sem marcar</button></div>
+    <div class="sqs"><a href="tel:${d.t}" style="flex:1;text-align:center;color:var(--mut);font-size:14px;padding:10px 0">A ligação não saiu? Ligar de novo</a></div>`;
+  }
+  P.innerHTML=head+body;$('seq').hidden=false;document.body.style.overflow='hidden'}
+$('seqp').addEventListener('click',e=>{
+  const b=e.target.closest('[data-sq]');if(!b)return;const a=b.dataset.sq;
+  if(a==='close'){$('seq').hidden=true;document.body.style.overflow='';return}
+  if(!SQ)return;const id=SQ.q[SQ.i];
+  const later=()=>{saveSQ();setTimeout(showSeq,350)};  /* deixa o iPhone abrir a ligação antes de trocar a tela */
+  if(a==='dial'){SQ.st='asked';later();return}
+  if(a==='na-again'){seqNa(id);SQ.n++;SQ.st='asked';later();return}
+  if(a==='na-next'){seqNa(id);SQ.i++;SQ.n=1;fixSQ();SQ.st='asked';later();return}
+  if(a==='na-end'){seqNa(id);SQ.i++;SQ.n=1;saveSQ();showSeq();return}
+  if(a==='na-stop'){seqNa(id);if(SQ.n<MAXT)SQ.n++;else{SQ.i++;SQ.n=1}SQ.wasPaused=true;pauseSeq('Marcado como não atendeu. Sequência pausada.');return}
+  if(a==='skip'){SQ.i++;SQ.n=1;SQ.st='ready';saveSQ();showSeq();return}
+  if(a==='fresh'){startSeq(true);return}
+  if(a==='info'){openInfo(id);return}
+  if(a==='stop'){SQ.wasPaused=true;pauseSeq('Sequência pausada. Toque em Continuar sequência para seguir.');return}
+  if(a==='ok'){SQ.i++;SQ.n=1;SQ.wasPaused=true;pauseSeq();openForm(id);return}
+  if(a==='dq'){SQ.dq=true;saveSQ();$('seq').hidden=true;openDq(id);return}
+});
+$('sqgo').addEventListener('click',()=>startSeq(false));
+try{SQ=JSON.parse(localStorage.getItem('vid-seq')||'null')}catch(e){SQ=null}
+if(SQ&&!SQ.paused)showSeq();
+render();pull().then(()=>{if(SQ&&!SQ.paused&&!$('seq').hidden&&!SQ.dq)showSeq();for(const id of ['20','25']){const r=S[id];if(r&&r.st==='dq'&&r.dq&&r.dq.a===undefined){r.dq.a=true;touch(id)}}render()});
 }
 }
 </script></body></html>
